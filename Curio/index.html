@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Curiogims - Advanced aerodynamic analysis tools for Vortex Panel simulations and interactive potential flow animations">
+  <title>Curiogims – Aerodynamics Visualized</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* Custom animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6); }
+    }
+    
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes fade-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes particle-float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .gradient-text {
+      background: linear-gradient(90deg, #22d3ee, #06b6d4, #0891b2, #22d3ee);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient-shift 4s ease infinite;
+    }
+    
+    .fade-in-up {
+      animation: fade-in-up 0.8s ease-out forwards;
+    }
+    
+    .fade-in-up-delay-1 { animation-delay: 0.2s; opacity: 0; }
+    .fade-in-up-delay-2 { animation-delay: 0.4s; opacity: 0; }
+    .fade-in-up-delay-3 { animation-delay: 0.6s; opacity: 0; }
+    .fade-in-up-delay-4 { animation-delay: 0.8s; opacity: 0; }
+    
+    .particle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: rgba(34, 211, 238, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particle-float linear infinite;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(34, 211, 238, 0.2);
+    }
+    
+    /* Streamline background pattern */
+    .streamline-bg {
+      background-image: 
+        radial-gradient(ellipse at 20% 50%, rgba(34, 211, 238, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(8, 145, 178, 0.03) 0%, transparent 50%);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-950 text-gray-100 min-h-screen streamline-bg overflow-x-hidden">
+
+  <!-- Floating Particles Background -->
+  <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- Navbar -->
+  <nav class="bg-gray-900/70 backdrop-blur-md border-b border-gray-800/50 sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3 group">
+        <img src="logo.png" alt="Curiogims Logo" class="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110">
+        <span class="text-xl font-bold text-cyan-400 hidden sm:block">CURIOGIMS</span>
+      </a>
+
+      <!-- Navbar Links -->
+      <div class="flex gap-6 text-sm font-medium">
+        <a href="index.html" class="text-cyan-400 hover:text-cyan-300 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-cyan-400 after:rounded">Home</a>
+        <a href="vortex.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Vortex Panel</a>
+        <a href="animation.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Animation</a>
+        <a href="about.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Learn</a>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="container mx-auto px-6 py-20 max-w-5xl text-center relative z-10">
+
+    <!-- Logo with Animation -->
+    <div class="flex justify-center mb-8 fade-in-up">
+      <div class="relative">
+        <img src="logo.png" alt="Curiogims Logo" class="h-40 w-40 object-contain drop-shadow-2xl float-animation">
+        <div class="absolute inset-0 bg-cyan-400/20 blur-3xl rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-6xl md:text-7xl font-extrabold mb-6 tracking-tight fade-in-up fade-in-up-delay-1">
+      <span class="gradient-text">CURIOGIMS</span>
+    </h1>
+
+    <!-- Tagline -->
+    <p class="text-cyan-400/80 text-lg md:text-xl font-medium mb-6 fade-in-up fade-in-up-delay-2">
+      Visualize. Simulate. Understand.
+    </p>
+
+    <!-- Description -->
+    <p class="text-gray-400 mb-12 text-lg leading-relaxed max-w-3xl mx-auto fade-in-up fade-in-up-delay-2">
+      Advanced aerodynamic analysis tools engineered for precision.
+      Run <span class="text-cyan-400 font-semibold">Vortex Panel</span> method simulations, 
+      explore interactive <span class="text-cyan-400 font-semibold">potential flow animations</span>, 
+      and master the fundamentals of airfoil aerodynamics all in one unified platform.
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="flex justify-center gap-6 flex-wrap mb-16 fade-in-up fade-in-up-delay-3">
+
+      <a href="vortex.html"
+        class="group px-8 py-4 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-cyan-500/30 hover:shadow-xl flex items-center gap-2">
+        <svg class="w-5 h-5 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Vortex Panel Method
+      </a>
+
+      <a href="animation.html"
+        class="group px-8 py-4 bg-gray-800/80 hover:bg-gray-700 text-white font-semibold rounded-xl shadow-lg border border-gray-700 hover:border-cyan-500/50 transition-all duration-300 transform hover:-translate-y-1 flex items-center gap-2">
+        <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Flow Animations
+      </a>
+
+      <a href="about.html"
+        class="group px-8 py-4 bg-gray-800/80 hover:bg-gray-700 text-white font-semibold rounded-xl shadow-lg border border-gray-700 hover:border-cyan-500/50 transition-all duration-300 transform hover:-translate-y-1 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        Learn
+      </a>
+
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto fade-in-up fade-in-up-delay-4">
+
+      <!-- Card 1: Vortex Panel -->
+      <a href="vortex.html" class="card-hover bg-gray-900/50 backdrop-blur border border-gray-800 rounded-2xl p-6 text-left group">
+        <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:bg-cyan-500/30 transition">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition">Vortex Panel Method</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          Analyze airfoil pressure distributions, compute lift coefficients, and visualize circulation patterns.
+        </p>
+        <div class="mt-4 text-cyan-400 text-sm font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+          Explore <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <!-- Card 2: Animations -->
+      <a href="animation.html" class="card-hover bg-gray-900/50 backdrop-blur border border-gray-800 rounded-2xl p-6 text-left group">
+        <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:bg-cyan-500/30 transition">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition">Flow Animations</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          Visualize sources, sinks, vortices, doublets, Rankine bodies, and the Magnus effect in real-time.
+        </p>
+        <div class="mt-4 text-cyan-400 text-sm font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+          Explore <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <!-- Card 3: Educational -->
+      <a href="about.html" class="card-hover bg-gray-900/50 backdrop-blur border border-gray-800 rounded-2xl p-6 text-left group">
+        <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:bg-cyan-500/30 transition">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition">Learn & Explore</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          Understand potential flow theory, airfoil physics, and the mathematics behind aerodynamics.
+        </p>
+        <div class="mt-4 text-cyan-400 text-sm font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+          Explore <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Quick Stats / Features -->
+    <div class="mt-16 flex justify-center gap-8 md:gap-16 flex-wrap text-center fade-in-up fade-in-up-delay-4">
+      <div>
+        <div class="text-3xl font-bold text-cyan-400">8+</div>
+        <div class="text-gray-500 text-sm">Flow Types</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-cyan-400">60</div>
+        <div class="text-gray-500 text-sm">FPS Rendering</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-cyan-400">∞</div>
+        <div class="text-gray-500 text-sm">Possibilities</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-cyan-400">100%</div>
+        <div class="text-gray-500 text-sm">Browser-Based</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Technologies / Methods Section -->
+  <section class="container mx-auto px-6 py-16 max-w-4xl">
+    <div class="bg-gray-900/30 backdrop-blur border border-gray-800 rounded-2xl p-8">
+      <h2 class="text-2xl font-bold text-center text-white mb-8">Powered by Classical Aerodynamics</h2>
+      <div class="flex flex-wrap justify-center gap-4">
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Potential Flow Theory</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Vortex Panel Method</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Kutta Condition</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Superposition</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Bernoulli's Equation</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Kutta-Joukowski Theorem</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Magnus Effect</span>
+        <span class="px-4 py-2 bg-gray-800/50 rounded-full text-sm text-gray-300 border border-gray-700">Circulation Theory</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 py-8 text-center relative z-10">
+    <div class="container mx-auto px-6">
+      <div class="flex justify-center items-center gap-2 mb-4">
+        <img src="logo.png" alt="Curiogims" class="h-8 w-8 object-contain opacity-60">
+        <span class="text-gray-400 font-medium">Curiogims Aerospace</span>
+      </div>
+      <p class="text-gray-500 text-sm mb-4">
+        An educational tool for aerodynamics visualization and analysis
+      </p>
+      <div class="flex justify-center gap-6 text-sm">
+        <a href="index.html" class="text-gray-500 hover:text-cyan-400 transition">Home</a>
+        <a href="vortex.html" class="text-gray-500 hover:text-cyan-400 transition">Vortex Panel</a>
+        <a href="animation.html" class="text-gray-500 hover:text-cyan-400 transition">Animation</a>
+        <a href="about.html" class="text-gray-500 hover:text-cyan-400 transition">Learn</a>
+      </div>
+      <p class="text-gray-600 text-xs mt-6">© 2025 Curiogims. Built for learning.</p>
+    </div>
+  </footer>
+
+  <!-- Particle Animation Script -->
+  <script>
+    // Create floating particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const particleCount = 20;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.animationDuration = (Math.random() * 20 + 15) + 's';
+        particle.style.animationDelay = (Math.random() * 20) + 's';
+        particle.style.width = (Math.random() * 4 + 2) + 'px';
+        particle.style.height = particle.style.width;
+        particle.style.opacity = Math.random() * 0.5 + 0.2;
+        container.appendChild(particle);
+      }
+    }
+    
+    // Mouse parallax effect on hero
+    document.addEventListener('mousemove', (e) => {
+      const hero = document.querySelector('section');
+      const x = (e.clientX / window.innerWidth - 0.5) * 20;
+      const y = (e.clientY / window.innerHeight - 0.5) * 20;
+      
+      const logo = document.querySelector('.float-animation');
+      if (logo) {
+        logo.style.transform = `translateY(${-10 + y * 0.5}px) translateX(${x * 0.5}px)`;
+      }
+    });
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+    });
+  </script>
+
+</body>
+</html>

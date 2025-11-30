@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vortex Panel Method - Advanced airfoil analysis tool for computing lift coefficients, pressure distributions, and circulation">
+    <title>Vortex Panel Method - Airfoil Analysis | Curiogims</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+      
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(34, 211, 238, 0.3); }
+            50% { border-color: rgba(34, 211, 238, 0.6); }
+        }
+      
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+      
+        @keyframes number-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+      
+        .animate-slide-in {
+            animation: slide-in 0.5s ease-out forwards;
+        }
+      
+        .animate-number-pop {
+            animation: number-pop 0.3s ease-out;
+        }
+      
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+        }
+      
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+        }
+      
+        .btn-primary {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 50%, #22d3ee 100%);
+            background-size: 200% 200%;
+            transition: all 0.3s ease;
+        }
+      
+        .btn-primary:hover {
+            background-position: 100% 100%;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.3);
+        }
+      
+        .result-card {
+            transition: all 0.3s ease;
+        }
+      
+        .result-card:hover {
+            transform: translateY(-4px);
+        }
+      
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+      
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+      
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+      
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+      
+        .tooltip {
+            position: relative;
+        }
+      
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 12px;
+            background: #1f2937;
+            color: #e5e7eb;
+            font-size: 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            margin-bottom: 8px;
+            border: 1px solid #374151;
+        }
+      
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-gray-900/70 backdrop-blur-md border-b border-gray-800/50 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <img src="logo.png" alt="Curiogims Logo" class="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110">
+                <span class="text-xl font-bold text-cyan-400 hidden sm:block">CURIOGIMS</span>
+            </a>
+            <div class="flex gap-6 text-sm font-medium">
+                <a href="index.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Home</a>
+                <a href="vortex.html" class="text-cyan-400 hover:text-cyan-300 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-cyan-400 after:rounded">Vortex Panel</a>
+                <a href="animation.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Animation</a>
+                <a href="about.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Learn</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-10 animate-slide-in">
+            <div class="inline-flex items-center gap-2 bg-cyan-500/10 text-cyan-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                Potential Flow Analysis
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
+                Vortex Panel <span class="text-cyan-400">Method</span>
+            </h1>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                Analyze airfoil aerodynamics using the panel method. Compute lift coefficients,
+                pressure distributions, and circulation patterns.
+            </p>
+        </header>
+
+        <!-- Quick Theory Card -->
+        <div class="bg-gradient-to-r from-cyan-900/20 to-blue-900/20 rounded-2xl p-6 mb-8 border border-cyan-800/30 animate-slide-in" style="animation-delay: 0.1s">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white">How it works</h3>
+                        <p class="text-gray-400 text-sm">Vortex sheets on airfoil surface satisfy flow tangency & Kutta condition</p>
+                    </div>
+                </div>
+                <div class="flex gap-6 text-sm">
+                    <div class="text-center">
+                        <div class="text-cyan-400 font-mono">CL = Γ/(½ρU∞c)</div>
+                        <span class="text-gray-500 text-xs">Kutta-Joukowski</span>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-cyan-400 font-mono">dCL/dα ≈ 2π</div>
+                        <span class="text-gray-500 text-xs">Thin Airfoil Theory</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Panel -->
+        <div class="bg-gray-900/40 rounded-2xl p-6 mb-8 shadow-xl border border-gray-800 card-glow transition-all animate-slide-in" style="animation-delay: 0.2s">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-semibold text-white">Configuration</h2>
+                    <p class="text-gray-500 text-sm">Set up your airfoil analysis parameters</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="lg:col-span-2">
+                    <label class="block text-sm text-gray-400 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                        </svg>
+                        Airfoil Name
+                    </label>
+                    <input type="text" id="airfoilName" value="naca2412"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all"
+                           placeholder="e.g., naca2412, naca0012, clark-y">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Velocity (m/s)
+                    </label>
+                    <input type="number" id="velocity" value="50"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z"/>
+                        </svg>
+                        Panels
+                    </label>
+                    <input type="number" id="numPanels" value="100" min="20" max="200" step="10"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Min Alpha (°)</label>
+                    <input type="number" id="alphaMin" value="-4"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Max Alpha (°)</label>
+                    <input type="number" id="alphaMax" value="12"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Alpha Points</label>
+                    <input type="number" id="numAlphas" value="17" min="2" max="50"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Display Alpha (°)</label>
+                    <input type="number" id="displayAlpha" value="4" step="0.5"
+                           class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 input-focus transition-all">
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-wrap gap-3">
+                <button id="runBtn" onclick="runAnalysis()"
+                        class="btn-primary text-white font-semibold px-8 py-4 rounded-xl flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Run Analysis
+                </button>
+              
+                <div class="flex gap-2">
+                    <span class="text-gray-500 text-sm self-center mr-2">Quick Load:</span>
+                    <button onclick="loadSampleAirfoil('naca0012')"
+                            class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-3 rounded-xl transition-all hover:scale-105 text-sm font-medium tooltip" data-tooltip="Symmetric airfoil">
+                        NACA 0012
+                    </button>
+                    <button onclick="loadSampleAirfoil('naca2412')"
+                            class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-3 rounded-xl transition-all hover:scale-105 text-sm font-medium tooltip" data-tooltip="Cambered airfoil">
+                        NACA 2412
+                    </button>
+                    <button onclick="loadSampleAirfoil('naca4412')"
+                            class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-3 rounded-xl transition-all hover:scale-105 text-sm font-medium tooltip" data-tooltip="High camber">
+                        NACA 4412
+                    </button>
+                    <button onclick="loadSampleAirfoil('naca23012')"
+                            class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-3 rounded-xl transition-all hover:scale-105 text-sm font-medium tooltip" data-tooltip="5-digit series">
+                        NACA 23012
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div id="status" class="hidden bg-gray-800/80 backdrop-blur rounded-xl p-4 mb-8 border border-gray-700 animate-slide-in">
+            <div class="flex items-center gap-4">
+                <div id="statusSpinner" class="relative">
+                    <div class="w-8 h-8 border-3 border-cyan-500/30 rounded-full"></div>
+                    <div class="absolute top-0 left-0 w-8 h-8 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+                <div class="flex-1">
+                    <span id="statusText" class="text-gray-300 font-medium">Initializing...</span>
+                    <div id="progressBar" class="mt-2 h-1 bg-gray-700 rounded-full overflow-hidden">
+                        <div id="progressFill" class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div id="resultsPanel" class="hidden mb-8 animate-slide-in">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-green-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-semibold text-white">Analysis Results</h2>
+                    <p class="text-gray-500 text-sm" id="resultsSubtitle">NACA 2412 @ α = 4°</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="result-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-5 border border-gray-700 text-center">
+                    <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide mb-1">Panels</p>
+                    <p id="resultPanels" class="text-2xl font-bold text-cyan-400">-</p>
+                </div>
+              
+                <div class="result-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-5 border border-gray-700 text-center">
+                    <div class="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide mb-1">Lift Coeff (CL)</p>
+                    <p id="resultCL" class="text-2xl font-bold text-green-400">-</p>
+                </div>
+              
+                <div class="result-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-5 border border-gray-700 text-center">
+                    <div class="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide mb-1">Moment (CM,LE)</p>
+                    <p id="resultCM" class="text-2xl font-bold text-yellow-400">-</p>
+                </div>
+              
+                <div class="result-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-5 border border-gray-700 text-center">
+                    <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide mb-1">Lift Slope</p>
+                    <p id="resultSlope" class="text-2xl font-bold text-purple-400">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Airfoil Shape -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 shadow-lg border border-gray-700 card-glow transition-all animate-slide-in" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white">Airfoil Geometry</h3>
+                    </div>
+                    <span id="airfoilLabel" class="text-xs bg-gray-700 px-3 py-1 rounded-full text-gray-300">NACA 2412</span>
+                </div>
+                <div class="chart-container bg-gray-900/50 rounded-xl p-4">
+                    <canvas id="airfoilChart"></canvas>
+                </div>
+            </div>
+
+            <!-- CL vs Alpha -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 shadow-lg border border-gray-700 card-glow transition-all animate-slide-in" style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white">CL vs Angle of Attack</h3>
+                    </div>
+                    <span class="text-xs bg-green-500/20 px-3 py-1 rounded-full text-green-400">Lift Curve</span>
+                </div>
+                <div class="chart-container bg-gray-900/50 rounded-xl p-4">
+                    <canvas id="clChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Cp Distribution -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 shadow-lg border border-gray-700 card-glow transition-all animate-slide-in" style="animation-delay: 0.5s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-pink-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white">Pressure Distribution (Cp)</h3>
+                    </div>
+                    <span id="cpAlphaLabel" class="text-xs bg-pink-500/20 px-3 py-1 rounded-full text-pink-400">α = 4°</span>
+                </div>
+                <div class="chart-container bg-gray-900/50 rounded-xl p-4">
+                    <canvas id="cpChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gamma Distribution -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 shadow-lg border border-gray-700 card-glow transition-all animate-slide-in" style="animation-delay: 0.6s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white">Vorticity Distribution (γ)</h3>
+                    </div>
+                    <span class="text-xs bg-purple-500/20 px-3 py-1 rounded-full text-purple-400">Circulation</span>
+                </div>
+                <div class="chart-container bg-gray-900/50 rounded-xl p-4">
+                    <canvas id="gammaChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div id="dataTable" class="hidden bg-gray-800/50 backdrop-blur rounded-2xl p-6 shadow-lg border border-gray-700 mb-8 animate-slide-in" style="animation-delay: 0.7s">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white">Alpha Sweep Data</h3>
+                </div>
+                <button onclick="exportData()" class="text-xs bg-blue-500/20 hover:bg-blue-500/30 px-4 py-2 rounded-lg text-blue-400 transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-gray-700">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-900/50 text-gray-400 border-b border-gray-700">
+                            <th class="py-3 px-4 text-left font-medium">Alpha (°)</th>
+                            <th class="py-3 px-4 text-left font-medium">CL</th>
+                            <th class="py-3 px-4 text-left font-medium">CM (LE)</th>
+                            <th class="py-3 px-4 text-left font-medium">CM (c/4)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-gray-700"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Theory Section -->
+        <div class="bg-gray-800/30 rounded-2xl p-6 border border-gray-800 mb-8">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                About the Vortex Panel Method
+            </h3>
+            <div class="grid md:grid-cols-2 gap-6 text-sm text-gray-400">
+                <div>
+                    <h4 class="text-cyan-400 font-medium mb-2">Method Overview</h4>
+                    <p class="leading-relaxed">
+                        The vortex panel method discretizes the airfoil surface into panels, each with a vortex sheet
+                        of varying strength. By enforcing the flow tangency condition (no flow through the surface)
+                        and the Kutta condition (smooth flow at trailing edge), we solve for the vortex strengths.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-cyan-400 font-medium mb-2">Key Equations</h4>
+                    <ul class="space-y-2">
+                        <li><span class="text-gray-300">Circulation:</span> Γ = ∮ γ ds</li>
+                        <li><span class="text-gray-300">Lift (K-J):</span> L = ρ U∞ Γ</li>
+                        <li><span class="text-gray-300">Pressure:</span> Cp = 1 - (V/U∞)²</li>
+                        <li><span class="text-gray-300">Kutta:</span> γ(TE) = 0</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-800 py-8 text-center">
+            <div class="container mx-auto px-6">
+                <div class="flex justify-center items-center gap-2 mb-4">
+                    <img src="logo.png" alt="Curiogims" class="h-8 w-8 object-contain opacity-60">
+                    <span class="text-gray-400 font-medium">Curiogims Aerospace</span>
+                </div>
+                <p class="text-gray-500 text-sm mb-4">
+                    Vortex Panel Method Implementation | Potential Flow Analysis Tool
+                </p>
+                <div class="flex justify-center gap-6 text-sm">
+                    <a href="index.html" class="text-gray-500 hover:text-cyan-400 transition">Home</a>
+                    <a href="vortex.html" class="text-gray-500 hover:text-cyan-400 transition">Vortex Panel</a>
+                    <a href="animation.html" class="text-gray-500 hover:text-cyan-400 transition">Animation</a>
+                    <a href="about.html" class="text-gray-500 hover:text-cyan-400 transition">Learn</a>
+                </div>
+                <p class="text-gray-600 text-xs mt-6">© 2025 Curiogims. Built for learning.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Global state
+        let airfoilData = { x: [], y: [] };
+        let analysisResults = null;
+        let charts = {};
+        let vInfGlobal = 50;
+
+        function loadSampleAirfoil(name) {
+            document.getElementById('airfoilName').value = name;
+        }
+
+        function generateNACA4(code, numPoints = 100) {
+            const m = parseInt(code[0]) / 100;
+            const p = parseInt(code[1]) / 10;
+            const t = parseInt(code.slice(2)) / 100;
+            const points = [];
+            for (let i = 0; i <= numPoints; i++) {
+                const beta = Math.PI * i / numPoints;
+                const x = 0.5 * (1 + Math.cos(beta));
+                const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1015 * x * x * x * x);
+                let yc = 0, dyc = 0;
+                if (p > 0) {
+                    if (x < p) {
+                        yc = (m / (p * p)) * (2 * p * x - x * x);
+                        dyc = (2 * m / (p * p)) * (p - x);
+                    } else {
+                        yc = (m / ((1 - p) * (1 - p))) * ((1 - 2 * p) + 2 * p * x - x * x);
+                        dyc = (2 * m / ((1 - p) * (1 - p))) * (p - x);
+                    }
+                }
+                const theta = Math.atan(dyc);
+                const xu = x - yt * Math.sin(theta);
+                const yu = yc + yt * Math.cos(theta);
+                const xl = x + yt * Math.sin(theta);
+                const yl = yc - yt * Math.cos(theta);
+                points.push({ xu, yu, xl, yl, x });
+            }
+            const xCoords = [], yCoords = [];
+            for (let i = 0; i <= numPoints; i++) {
+                xCoords.push(points[i].xu);
+                yCoords.push(points[i].yu);
+            }
+            for (let i = numPoints - 1; i >= 0; i--) {
+                xCoords.push(points[i].xl);
+                yCoords.push(points[i].yl);
+            }
+            return { x: xCoords, y: yCoords };
+        }
+
+        function generateNACA5(code, numPoints = 100) {
+            const cl_design = parseInt(code[0]) * 0.15;
+            const p = parseInt(code[1]) * 0.05;
+            const t = parseInt(code.slice(3)) / 100;
+            const points = [];
+            for (let i = 0; i <= numPoints; i++) {
+                const beta = Math.PI * i / numPoints;
+                const x = 0.5 * (1 + Math.cos(beta));
+                const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1015 * x * x * x * x);
+                let yc = 0, dyc = 0;
+                const m = cl_design / 0.3 * 0.02;
+                if (x < p) {
+                    yc = m * (3 * p * x * x - x * x * x) / (p * p * p);
+                    dyc = m * (6 * p * x - 3 * x * x) / (p * p * p);
+                } else {
+                    yc = m * p * p * p * (1 - x) / (1 - p * p * p);
+                    dyc = -m * p * p * p / (1 - p * p * p);
+                }
+                const theta = Math.atan(dyc);
+                const xu = x - yt * Math.sin(theta);
+                const yu = yc + yt * Math.cos(theta);
+                const xl = x + yt * Math.sin(theta);
+                const yl = yc - yt * Math.cos(theta);
+                points.push({ xu, yu, xl, yl, x });
+            }
+            const xCoords = [], yCoords = [];
+            for (let i = 0; i <= numPoints; i++) {
+                xCoords.push(points[i].xu);
+                yCoords.push(points[i].yu);
+            }
+            for (let i = numPoints - 1; i >= 0; i--) {
+                xCoords.push(points[i].xl);
+                yCoords.push(points[i].yl);
+            }
+            return { x: xCoords, y: yCoords };
+        }
+
+        function parseUIUCData(text) {
+            const lines = text.trim().split('\n');
+            const x = [], y = [];
+            for (const line of lines) {
+                const parts = line.trim().split(/\s+/);
+                if (parts.length >= 2) {
+                    const xVal = parseFloat(parts[0]);
+                    const yVal = parseFloat(parts[1]);
+                    if (!isNaN(xVal) && !isNaN(yVal)) {
+                        x.push(xVal);
+                        y.push(yVal);
+                    }
+                }
+            }
+            return { x, y };
+        }
+
+        function cubicSplineInterpolate(xIn, yIn, xNew) {
+            const n = xIn.length;
+            if (n < 2) return yIn.slice();
+            const h = [];
+            for (let i = 0; i < n - 1; i++) h.push(xIn[i + 1] - xIn[i]);
+            const alpha = [0];
+            for (let i = 1; i < n - 1; i++) {
+                alpha.push((3 / h[i]) * (yIn[i + 1] - yIn[i]) - (3 / h[i - 1]) * (yIn[i] - yIn[i - 1]));
+            }
+            const l = [1], mu = [0], z = [0];
+            for (let i = 1; i < n - 1; i++) {
+                l.push(2 * (xIn[i + 1] - xIn[i - 1]) - h[i - 1] * mu[i - 1]);
+                mu.push(h[i] / l[i]);
+                z.push((alpha[i] - h[i - 1] * z[i - 1]) / l[i]);
+            }
+            l.push(1); z.push(0);
+            const c = new Array(n).fill(0);
+            const b = new Array(n - 1).fill(0);
+            const d = new Array(n - 1).fill(0);
+            for (let j = n - 2; j >= 0; j--) {
+                c[j] = z[j] - mu[j] * c[j + 1];
+                b[j] = (yIn[j + 1] - yIn[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3;
+                d[j] = (c[j + 1] - c[j]) / (3 * h[j]);
+            }
+            const yNew = [];
+            for (const x of xNew) {
+                let i = 0;
+                for (let j = 0; j < n - 1; j++) {
+                    if (x >= xIn[j] && x <= xIn[j + 1]) { i = j; break; }
+                    if (j === n - 2) i = j;
+                }
+                if (x <= xIn[0]) i = 0;
+                if (x >= xIn[n - 1]) i = n - 2;
+                const dx = x - xIn[i];
+                yNew.push(yIn[i] + b[i] * dx + c[i] * dx * dx + d[i] * dx * dx * dx);
+            }
+            return yNew;
+        }
+
+        function interpolateAirfoil(xIn, yIn, numPanels) {
+            const n = xIn.length;
+            let leIndex = 0, minX = xIn[0];
+            for (let i = 1; i < n; i++) {
+                if (xIn[i] < minX) { minX = xIn[i]; leIndex = i; }
+            }
+            const upperX = [], upperY = [], lowerX = [], lowerY = [];
+            for (let i = 0; i <= leIndex; i++) { upperX.push(xIn[i]); upperY.push(yIn[i]); }
+            for (let i = leIndex; i < n; i++) { lowerX.push(xIn[i]); lowerY.push(yIn[i]); }
+            
+            function computeArcLength(x, y) {
+                const s = [0];
+                for (let i = 1; i < x.length; i++) {
+                    s.push(s[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]));
+                }
+                return s;
+            }
+            const upperS = computeArcLength(upperX, upperY);
+            const lowerS = computeArcLength(lowerX, lowerY);
+            const totalUpperS = upperS[upperS.length - 1];
+            const totalLowerS = lowerS[lowerS.length - 1];
+            const upperPanels = Math.round(numPanels * totalUpperS / (totalUpperS + totalLowerS));
+            const lowerPanels = numPanels - upperPanels;
+            
+            function linspace(start, end, num) {
+                const result = [];
+                for (let i = 0; i < num; i++) result.push(start + (end - start) * i / (num - 1));
+                return result;
+            }
+            const newUpperS = linspace(0, totalUpperS, upperPanels + 1);
+            const newLowerS = linspace(0, totalLowerS, lowerPanels + 1);
+            const newUpperX = cubicSplineInterpolate(upperS, upperX, newUpperS);
+            const newUpperY = cubicSplineInterpolate(upperS, upperY, newUpperS);
+            const newLowerX = cubicSplineInterpolate(lowerS, lowerX, newLowerS);
+            const newLowerY = cubicSplineInterpolate(lowerS, lowerY, newLowerS);
+            return { x: [...newUpperX, ...newLowerX.slice(1)], y: [...newUpperY, ...newLowerY.slice(1)] };
+        }
+
+        async function fetchUIUCAirfoil(name) {
+            let nm = name.toLowerCase().replace(/\s+/g, '');
+            if (!nm.endsWith('.dat')) nm += '.dat';
+            const corsProxies = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://m-selig.ae.illinois.edu/ads/coord/${nm}`)}`,
+                `https://corsproxy.io/?${encodeURIComponent(`https://m-selig.ae.illinois.edu/ads/coord/${nm}`)}`
+            ];
+            for (const url of corsProxies) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        const data = parseUIUCData(await response.text());
+                        if (data.x.length >= 4) return data;
+                    }
+                } catch (e) { console.log('Proxy failed:', e); }
+            }
+            throw new Error('Could not fetch airfoil data from UIUC database');
+        }
+
+        async function fetchAirfoilTools(name) {
+            const nm = name.toLowerCase().replace(/\s+/g, '');
+            const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://airfoiltools.com/airfoil/seligdatfile?airfoil=${nm}`)}`;
+            try {
+                const response = await fetch(url);
+                if (response.ok) {
+                    const lines = (await response.text()).trim().split('\n').slice(1);
+                    const x = [], y = [];
+                    for (const line of lines) {
+                        const parts = line.trim().split(/\s+/);
+                        if (parts.length >= 2) {
+                            const xVal = parseFloat(parts[0]), yVal = parseFloat(parts[1]);
+                            if (!isNaN(xVal) && !isNaN(yVal)) { x.push(xVal); y.push(yVal); }
+                        }
+                    }
+                    if (x.length >= 4) return { x, y };
+                }
+            } catch (e) { console.log('Airfoil Tools fetch failed:', e); }
+            throw new Error('Could not fetch airfoil data from Airfoil Tools');
+        }
+
+        function pmat(x1, y1, x2, y2, xpi, ypi) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const S = Math.hypot(dx, dy);
+            if (S === 0) return { term_t: 0, term_n: 0 };
+            const phi = Math.atan2(dy, dx);
+            const cosPhi = Math.cos(phi), sinPhi = Math.sin(phi);
+            const xt = (xpi - x1) * cosPhi + (ypi - y1) * sinPhi;
+            const yt = -(xpi - x1) * sinPhi + (ypi - y1) * cosPhi;
+            const eps = 1e-12;
+            return {
+                term_t: 0.5 * Math.log(((xt - S) ** 2 + yt ** 2 + eps) / (xt ** 2 + yt ** 2 + eps)),
+                term_n: Math.atan2(yt, xt - S + eps) - Math.atan2(yt, xt + eps)
+            };
+        }
+
+        function setupPanels(xCoords, yCoords) {
+            const n = xCoords.length - 1;
+            const xc = [], yc = [], theta = [], length = [];
+            for (let i = 0; i < n; i++) {
+                xc.push(0.5 * (xCoords[i] + xCoords[i + 1]));
+                yc.push(0.5 * (yCoords[i] + yCoords[i + 1]));
+                const dx = xCoords[i + 1] - xCoords[i], dy = yCoords[i + 1] - yCoords[i];
+                length.push(Math.hypot(dx, dy));
+                theta.push(Math.atan2(dy, dx));
+            }
+            const pi2 = 2 * Math.PI;
+            const amat = [], bmat = [];
+            for (let i = 0; i < n; i++) {
+                amat.push(new Array(n).fill(0));
+                bmat.push(new Array(n).fill(0));
+                for (let j = 0; j < n; j++) {
+                    const { term_t, term_n } = pmat(xCoords[j], yCoords[j], xCoords[j + 1], yCoords[j + 1], xc[i], yc[i]);
+                    amat[i][j] = term_n / pi2;
+                    bmat[i][j] = term_t / pi2;
+                }
+                bmat[i][i] += 0.5;
+                amat[i][i] = 0;
+            }
+            for (let j = 0; j < n; j++) amat[n - 1][j] = 0;
+            amat[n - 1][0] = 1;
+            amat[n - 1][n - 1] = 1;
+            return { n, xc, yc, theta, length, amat, bmat, x: xCoords, y: yCoords };
+        }
+
+        function solve(A, b) {
+            const n = b.length;
+            const aug = A.map((row, i) => [...row, b[i]]);
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(aug[k][i]) > Math.abs(aug[maxRow][i])) maxRow = k;
+                }
+                [aug[i], aug[maxRow]] = [aug[maxRow], aug[i]];
+                if (Math.abs(aug[i][i]) < 1e-12) continue;
+                for (let k = i + 1; k < n; k++) {
+                    const factor = aug[k][i] / aug[i][i];
+                    for (let j = i; j <= n; j++) aug[k][j] -= factor * aug[i][j];
+                }
+            }
+            const x = new Array(n).fill(0);
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = aug[i][n];
+                for (let j = i + 1; j < n; j++) sum -= aug[i][j] * x[j];
+                x[i] = Math.abs(aug[i][i]) > 1e-12 ? sum / aug[i][i] : 0;
+            }
+            return x;
+        }
+
+        function solveGamma(panels, alphaDeg, vInf) {
+            const alpha = alphaDeg * Math.PI / 180;
+            const n = panels.n;
+            const rhs = new Array(n).fill(0);
+            for (let i = 0; i < n; i++) rhs[i] = -vInf * Math.sin(alpha - panels.theta[i]);
+            rhs[n - 1] = 0;
+            return solve(panels.amat, rhs);
+        }
+
+        function matVecMult(mat, vec) {
+            return mat.map(row => row.reduce((sum, val, j) => sum + val * vec[j], 0));
+        }
+
+        function computeCoefficients(panels, alphaDeg, vInf, gamma) {
+            const alpha = alphaDeg * Math.PI / 180;
+            const n = panels.n;
+            const vtFreestream = panels.theta.map(th => vInf * Math.cos(alpha - th));
+            const bGamma = matVecMult(panels.bmat, gamma);
+            const vt = vtFreestream.map((v, i) => v + bGamma[i]);
+            const cp = vt.map(v => 1 - (v / vInf) ** 2);
+            let totalGamma = 0;
+            for (let i = 0; i < n; i++) totalGamma += gamma[i] * panels.length[i];
+            const chord = Math.max(...panels.x) - Math.min(...panels.x);
+            const cl = 2 * totalGamma / (vInf * chord);
+            let cmRaw = 0;
+            for (let i = 0; i < n; i++) {
+                cmRaw -= cp[i] * panels.length[i] * (panels.xc[i] * Math.cos(panels.theta[i]) + panels.yc[i] * Math.sin(panels.theta[i]));
+            }
+            const cmLe = cmRaw / (chord * chord);
+            const cmQuarter = cmLe + cl / 4;
+            return { cl, cmLe, cmQuarter, cp, gamma, vt };
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('statusText').textContent = text;
+        }
+
+        async function runAnalysis() {
+            const statusDiv = document.getElementById('status');
+            statusDiv.classList.remove('hidden');
+            try {
+                const airfoilName = document.getElementById('airfoilName').value.trim();
+                vInfGlobal = parseFloat(document.getElementById('velocity').value);
+                const alphaMin = parseFloat(document.getElementById('alphaMin').value);
+                const alphaMax = parseFloat(document.getElementById('alphaMax').value);
+                const numAlphas = parseInt(document.getElementById('numAlphas').value);
+                const displayAlpha = parseFloat(document.getElementById('displayAlpha').value);
+                const numPanels = parseInt(document.getElementById('numPanels').value) || 100;
+
+                updateProgress(10, `Fetching airfoil data for ${airfoilName}...`);
+                let data;
+                const naca4Match = airfoilName.match(/^naca\s*(\d{4})$/i);
+                const naca5Match = airfoilName.match(/^naca\s*(\d{5})$/i);
+                
+                if (naca4Match) {
+                    try {
+                        data = await fetchUIUCAirfoil('n' + naca4Match[1] + '-il');
+                        updateProgress(30, 'Downloaded from UIUC database');
+                    } catch (e) {
+                        try {
+                            data = await fetchAirfoilTools(airfoilName);
+                            updateProgress(30, 'Downloaded from Airfoil Tools');
+                        } catch (e2) {
+                            updateProgress(30, 'Generating NACA profile locally...');
+                            data = generateNACA4(naca4Match[1], numPanels * 2);
+                        }
+                    }
+                } else if (naca5Match) {
+                    try {
+                        data = await fetchUIUCAirfoil('n' + naca5Match[1]);
+                        updateProgress(30, 'Downloaded from UIUC database');
+                    } catch (e) {
+                        updateProgress(30, 'Generating NACA 5-digit profile...');
+                        data = generateNACA5(naca5Match[1], numPanels * 2);
+                    }
+                } else {
+                    try {
+                        data = await fetchUIUCAirfoil(airfoilName);
+                        updateProgress(30, 'Downloaded from UIUC database');
+                    } catch (e) {
+                        try {
+                            data = await fetchAirfoilTools(airfoilName);
+                            updateProgress(30, 'Downloaded from Airfoil Tools');
+                        } catch (e2) {
+                            throw new Error(`Could not fetch airfoil "${airfoilName}". Try a NACA airfoil like "naca2412".`);
+                        }
+                    }
+                }
+
+                updateProgress(40, `Interpolating to ${numPanels} panels...`);
+                await new Promise(r => setTimeout(r, 100));
+                const interpolated = interpolateAirfoil(data.x, data.y, numPanels);
+                airfoilData = interpolated;
+
+                updateProgress(50, 'Setting up panel method...');
+                await new Promise(r => setTimeout(r, 100));
+                const panels = setupPanels(interpolated.x, interpolated.y);
+
+                updateProgress(60, 'Running alpha sweep...');
+                const alphas = [], cls = [], cms = [], cmsQuarter = [];
+                for (let i = 0; i < numAlphas; i++) {
+                    const alpha = alphaMin + (alphaMax - alphaMin) * i / (numAlphas - 1);
+                    alphas.push(alpha);
+                    const gamma = solveGamma(panels, alpha, vInfGlobal);
+                    const { cl, cmLe, cmQuarter } = computeCoefficients(panels, alpha, vInfGlobal, gamma);
+                    cls.push(cl);
+                    cms.push(cmLe);
+                    cmsQuarter.push(cmQuarter);
+                    updateProgress(60 + (i / numAlphas) * 30, `Computing α = ${alpha.toFixed(1)}°...`);
+                }
+
+                updateProgress(95, 'Computing display results...');
+                const displayGamma = solveGamma(panels, displayAlpha, vInfGlobal);
+                const displayResults = computeCoefficients(panels, displayAlpha, vInfGlobal, displayGamma);
+                const liftSlope = (cls[cls.length - 1] - cls[0]) / ((alphas[alphas.length - 1] - alphas[0]) * Math.PI / 180);
+
+                analysisResults = { panels, alphas, cls, cms, cmsQuarter, displayAlpha, displayResults, liftSlope, airfoilName, vInf: vInfGlobal };
+
+                updateProgress(100, 'Analysis complete!');
+                updateResults();
+                updateCharts();
+                setTimeout(() => statusDiv.classList.add('hidden'), 1500);
+            } catch (error) {
+                updateProgress(0, `Error: ${error.message}`);
+                console.error(error);
+            }
+        }
+
+        function updateResults() {
+            if (!analysisResults) return;
+            document.getElementById('resultsPanel').classList.remove('hidden');
+            document.getElementById('dataTable').classList.remove('hidden');
+            document.getElementById('resultsSubtitle').textContent = `${analysisResults.airfoilName.toUpperCase()} @ α = ${analysisResults.displayAlpha}°`;
+            
+            const updateCard = (id, value) => {
+                const el = document.getElementById(id);
+                el.textContent = value;
+                el.classList.add('animate-number-pop');
+                setTimeout(() => el.classList.remove('animate-number-pop'), 300);
+            };
+            updateCard('resultPanels', analysisResults.panels.n);
+            updateCard('resultCL', analysisResults.displayResults.cl.toFixed(4));
+            updateCard('resultCM', analysisResults.displayResults.cmLe.toFixed(4));
+            updateCard('resultSlope', analysisResults.liftSlope.toFixed(3) + '/rad');
+            
+            document.getElementById('airfoilLabel').textContent = analysisResults.airfoilName.toUpperCase();
+            document.getElementById('cpAlphaLabel').textContent = `α = ${analysisResults.displayAlpha}°`;
+            
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            for (let i = 0; i < analysisResults.alphas.length; i++) {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-700/30 transition-colors';
+                const isDisplayAlpha = Math.abs(analysisResults.alphas[i] - analysisResults.displayAlpha) < 0.1;
+                if (isDisplayAlpha) row.className += ' bg-cyan-500/10';
+                row.innerHTML = `
+                    <td class="py-3 px-4 ${isDisplayAlpha ? 'text-cyan-400 font-medium' : ''}">${analysisResults.alphas[i].toFixed(2)}</td>
+                    <td class="py-3 px-4 ${isDisplayAlpha ? 'text-cyan-400 font-medium' : ''}">${analysisResults.cls[i].toFixed(6)}</td>
+                    <td class="py-3 px-4">${analysisResults.cms[i].toFixed(6)}</td>
+                    <td class="py-3 px-4">${analysisResults.cmsQuarter[i].toFixed(6)}</td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function updateCharts() {
+            if (!analysisResults) return;
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                        titleColor: '#22d3ee',
+                        bodyColor: '#e5e7eb',
+                        borderColor: '#374151',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } }
+                },
+                animation: { duration: 800, easing: 'easeOutQuart' }
+            };
+
+            // Airfoil shape
+            if (charts.airfoil) charts.airfoil.destroy();
+            charts.airfoil = new Chart(document.getElementById('airfoilChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        data: airfoilData.x.map((x, i) => ({ x, y: airfoilData.y[i] })),
+                        borderColor: '#22d3ee',
+                        backgroundColor: 'rgba(34, 211, 238, 0.1)',
+                        showLine: true,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        x: { ...chartOptions.scales.x, title: { display: true, text: 'x/c', color: '#9ca3af' } },
+                        y: { ...chartOptions.scales.y, title: { display: true, text: 'y/c', color: '#9ca3af' } }
+                    },
+                    aspectRatio: 2.5
+                }
+            });
+
+            // CL vs Alpha
+            if (charts.cl) charts.cl.destroy();
+            charts.cl = new Chart(document.getElementById('clChart'), {
+                type: 'line',
+                data: {
+                    labels: analysisResults.alphas.map(a => a.toFixed(1)),
+                    datasets: [{
+                        data: analysisResults.cls,
+                        borderColor: '#4ade80',
+                        backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#4ade80',
+                        pointBorderColor: '#1f2937',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        x: { ...chartOptions.scales.x, title: { display: true, text: 'Angle of Attack α (°)', color: '#9ca3af' } },
+                        y: { ...chartOptions.scales.y, title: { display: true, text: 'Lift Coefficient CL', color: '#9ca3af' } }
+                    }
+                }
+            });
+
+            // Cp distribution
+            if (charts.cp) charts.cp.destroy();
+            const n = analysisResults.panels.n;
+            const chord = Math.max(...analysisResults.panels.x) - Math.min(...analysisResults.panels.x);
+            let upperX = [], upperCp = [], lowerX = [], lowerCp = [];
+            for (let i = 0; i < n; i++) {
+                const fracX = (analysisResults.panels.xc[i] - Math.min(...analysisResults.panels.x)) / chord;
+                if (analysisResults.panels.yc[i] >= 0) {
+                    upperX.push(fracX);
+                    upperCp.push(analysisResults.displayResults.cp[i]);
+                } else {
+                    lowerX.push(fracX);
+                    lowerCp.push(analysisResults.displayResults.cp[i]);
+                }
+            }
+            upperX = upperX.reverse();
+            upperCp = upperCp.reverse();
+            
+            charts.cp = new Chart(document.getElementById('cpChart'), {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Upper Surface',
+                            data: upperX.map((xx, i) => ({ x: xx, y: upperCp[i] })),
+                            borderColor: '#f472b6',
+                            backgroundColor: 'rgba(244, 114, 182, 0.1)',
+                            tension: 0,
+                            pointRadius: 2,
+                            fill: false
+                        },
+                        {
+                            label: 'Lower Surface',
+                            data: lowerX.map((xx, i) => ({ x: xx, y: lowerCp[i] })),
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0,
+                            pointRadius: 2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    ...chartOptions,
+                    plugins: { ...chartOptions.plugins, legend: { display: true, labels: { color: '#9ca3af' } } },
+                    scales: {
+                        x: { ...chartOptions.scales.x, type: 'linear', min: 0, max: 1, title: { display: true, text: 'x/c', color: '#9ca3af' } },
+                        y: { ...chartOptions.scales.y, title: { display: true, text: 'Cp', color: '#9ca3af' } }
+                    }
+                }
+            });
+
+            // Gamma distribution
+            if (charts.gamma) charts.gamma.destroy();
+            let upperGX = [], upperGamma = [], lowerGX = [], lowerGamma = [];
+            for (let i = 0; i < n; i++) {
+                const fracX = (analysisResults.panels.xc[i] - Math.min(...analysisResults.panels.x)) / chord;
+                if (analysisResults.panels.yc[i] >= 0) {
+                    upperGX.push(fracX);
+                    upperGamma.push(analysisResults.displayResults.gamma[i] / analysisResults.vInf);
+                } else {
+                    lowerGX.push(fracX);
+                    lowerGamma.push(analysisResults.displayResults.gamma[i] / analysisResults.vInf);
+                }
+            }
+            upperGX = upperGX.reverse();
+            upperGamma = upperGamma.reverse();
+            
+            charts.gamma = new Chart(document.getElementById('gammaChart'), {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Upper Surface',
+                            data: upperGX.map((xx, i) => ({ x: xx, y: upperGamma[i] })),
+                            borderColor: '#a78bfa',
+                            backgroundColor: 'rgba(167, 139, 250, 0.1)',
+                            tension: 0,
+                            pointRadius: 2,
+                            fill: false
+                        },
+                        {
+                            label: 'Lower Surface',
+                            data: lowerGX.map((xx, i) => ({ x: xx, y: lowerGamma[i] })),
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                            tension: 0,
+                            pointRadius: 2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    ...chartOptions,
+                    plugins: { ...chartOptions.plugins, legend: { display: true, labels: { color: '#9ca3af' } } },
+                    scales: {
+                        x: { ...chartOptions.scales.x, type: 'linear', min: 0, max: 1, title: { display: true, text: 'x/c', color: '#9ca3af' } },
+                        y: { ...chartOptions.scales.y, title: { display: true, text: 'γ / U∞', color: '#9ca3af' } }
+                    }
+                }
+            });
+        }
+
+        function exportData() {
+            if (!analysisResults) return;
+            let csv = 'Alpha,CL,CM_LE,CM_c4\n';
+            for (let i = 0; i < analysisResults.alphas.length; i++) {
+                csv += `${analysisResults.alphas[i].toFixed(2)},${analysisResults.cls[i].toFixed(6)},${analysisResults.cms[i].toFixed(6)},${analysisResults.cmsQuarter[i].toFixed(6)}\n`;
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${analysisResults.airfoilName}_analysis.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) runAnalysis();
+        });
+    </script>
+</body>
+</html>

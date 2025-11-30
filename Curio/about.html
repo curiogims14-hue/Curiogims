@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn about aerodynamic theory, potential flow, vortex panel methods, and flow animations - Curiogims Aerospace">
+  <title>Learn – Aerodynamic Theory | Curiogims</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes fade-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
+      50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.4); }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .fade-in-up {
+      animation: fade-in-up 0.6s ease-out forwards;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(34, 211, 238, 0.15);
+    }
+    
+    .gradient-border {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), rgba(59, 130, 246, 0.3));
+      padding: 1px;
+      border-radius: 1rem;
+    }
+    
+    .gradient-border-inner {
+      background: rgb(17, 24, 39);
+      border-radius: calc(1rem - 1px);
+    }
+    
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #1f2937;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6b7280;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-gray-900/70 backdrop-blur-md border-b border-gray-800/50 sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+      
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3 group">
+        <img src="logo.png" alt="Curiogims Logo" class="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110">
+        <span class="text-xl font-bold text-cyan-400 hidden sm:block">CURIOGIMS</span>
+      </a>
+
+      <!-- Navbar Links -->
+      <div class="flex gap-6 text-sm font-medium">
+        <a href="index.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Home</a>
+        <a href="vortex.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Vortex Panel</a>
+        <a href="animation.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Animation</a>
+        <a href="about.html" class="text-cyan-400 hover:text-cyan-300 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-cyan-400 after:rounded">Learn</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="container mx-auto px-6 py-20 text-center max-w-4xl">
+    <div class="fade-in-up">
+      <div class="inline-flex items-center gap-2 bg-cyan-500/10 text-cyan-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        Educational Resource
+      </div>
+      
+      <h1 class="text-5xl md:text-6xl font-extrabold mb-6">
+        <span class="text-white">Aerodynamic</span>
+        <span class="text-cyan-400"> Theory</span>
+      </h1>
+      
+      <p class="text-gray-400 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
+        Explore the theoretical foundations behind airfoil aerodynamics, 
+        potential flow theory, vortex panel methods, and interactive flow visualizations.
+      </p>
+    </div>
+    
+    <!-- Quick Navigation -->
+    <div class="flex flex-wrap justify-center gap-4 mt-10 fade-in-up" style="animation-delay: 0.2s">
+      <a href="#aerodynamics" class="px-5 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-full text-sm font-medium transition border border-gray-700 hover:border-cyan-500/50">
+        Aerodynamics
+      </a>
+      <a href="#airfoil" class="px-5 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-full text-sm font-medium transition border border-gray-700 hover:border-cyan-500/50">
+        Airfoil Theory
+      </a>
+      <a href="#potential-flow" class="px-5 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-full text-sm font-medium transition border border-gray-700 hover:border-cyan-500/50">
+        Potential Flow
+      </a>
+      <a href="#vortex-panel" class="px-5 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-full text-sm font-medium transition border border-gray-700 hover:border-cyan-500/50">
+        Vortex Panel
+      </a>
+      <a href="#animations" class="px-5 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-full text-sm font-medium transition border border-gray-700 hover:border-cyan-500/50">
+        Flow Animations
+      </a>
+    </div>
+  </section>
+
+  <!-- Section: What is Aerodynamics -->
+  <section id="aerodynamics" class="container mx-auto px-6 py-16 max-w-5xl">
+    <div class="grid md:grid-cols-2 gap-10 items-center">
+      <div class="fade-in-up">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
+            </svg>
+          </div>
+          <h2 class="text-3xl font-bold text-white">Introduction to Aerodynamics</h2>
+        </div>
+        
+        <p class="text-gray-400 leading-relaxed text-lg mb-4">
+          Aerodynamics is the study of how gases interact with solid bodies in motion. 
+          For airfoils, the flow behavior around the surface creates pressure differences 
+          that generate <span class="text-cyan-400 font-medium">lift</span> and <span class="text-cyan-400 font-medium">drag</span>.
+        </p>
+        
+        <p class="text-gray-400 leading-relaxed text-lg">
+          Understanding flow separation, viscosity effects, and circulation is essential 
+          for accurate prediction of aerodynamic forces on aircraft, wind turbines, and vehicles.
+        </p>
+      </div>
+      
+      <div class="card-hover gradient-border">
+        <div class="gradient-border-inner p-6">
+          <h3 class="text-cyan-400 font-semibold mb-4">Key Concepts</h3>
+          <ul class="space-y-3 text-gray-300">
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 mt-1">▸</span>
+              <span><strong class="text-white">Lift:</strong> Force perpendicular to flow direction</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 mt-1">▸</span>
+              <span><strong class="text-white">Drag:</strong> Force parallel to flow direction</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 mt-1">▸</span>
+              <span><strong class="text-white">Circulation:</strong> Integral of velocity around a closed curve</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 mt-1">▸</span>
+              <span><strong class="text-white">Reynolds Number:</strong> Ratio of inertial to viscous forces</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: Airfoil Theory -->
+  <section id="airfoil" class="bg-gray-900/30 py-16">
+    <div class="container mx-auto px-6 max-w-5xl">
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-2 bg-green-500/10 text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          Fundamental Shapes
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Airfoil Theory</h2>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+          Understanding the geometry and physics of airfoil sections
+        </p>
+      </div>
+      
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <span class="text-cyan-400">📐</span> Geometry Parameters
+          </h3>
+          <ul class="space-y-3 text-gray-400">
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Chord (c):</strong> Distance from leading to trailing edge</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Camber:</strong> Curvature of the mean camber line</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Thickness:</strong> Maximum distance between upper and lower surfaces</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-cyan-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Angle of Attack (α):</strong> Angle between chord and freestream</span>
+            </li>
+          </ul>
+        </div>
+        
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <span class="text-cyan-400">📊</span> Aerodynamic Coefficients
+          </h3>
+          <ul class="space-y-3 text-gray-400">
+            <li class="flex items-start gap-3">
+              <span class="text-green-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Lift Coefficient (CL):</strong> CL = L / (½ρV²S)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Drag Coefficient (CD):</strong> CD = D / (½ρV²S)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-yellow-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Moment Coefficient (CM):</strong> CM = M / (½ρV²Sc)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-purple-400 font-bold">•</span>
+              <span><strong class="text-gray-200">Pressure Coefficient (Cp):</strong> Cp = (p - p∞) / (½ρV²)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <!-- NACA Airfoils -->
+      <div class="mt-10 card-hover bg-gradient-to-r from-cyan-900/20 to-blue-900/20 rounded-2xl p-6 border border-cyan-800/30">
+        <h3 class="text-xl font-semibold text-white mb-4">NACA Airfoil Designation</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="text-cyan-400 font-medium mb-2">4-Digit Series (e.g., NACA 2412)</h4>
+            <ul class="text-gray-400 text-sm space-y-1">
+              <li>• <strong>2</strong> → 2% maximum camber</li>
+              <li>• <strong>4</strong> → 40% chord location of max camber</li>
+              <li>• <strong>12</strong> → 12% maximum thickness</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-cyan-400 font-medium mb-2">Symmetric Airfoils (e.g., NACA 0012)</h4>
+            <ul class="text-gray-400 text-sm space-y-1">
+              <li>• <strong>00</strong> → Zero camber (symmetric)</li>
+              <li>• <strong>12</strong> → 12% maximum thickness</li>
+              <li>• Zero lift at zero angle of attack</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: Potential Flow Theory -->
+  <section id="potential-flow" class="container mx-auto px-6 py-16 max-w-5xl">
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-2 bg-purple-500/10 text-purple-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/>
+        </svg>
+        Mathematical Foundation
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Potential Flow Theory</h2>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+        The mathematical framework for inviscid, incompressible, irrotational flow
+      </p>
+    </div>
+    
+    <div class="grid md:grid-cols-3 gap-6 mb-10">
+      <!-- Assumptions -->
+      <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+        <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-3">Assumptions</h3>
+        <ul class="text-gray-400 text-sm space-y-2">
+          <li>• Inviscid (no viscosity)</li>
+          <li>• Incompressible (constant density)</li>
+          <li>• Irrotational (∇ × V = 0)</li>
+          <li>• Steady flow</li>
+        </ul>
+      </div>
+      
+      <!-- Governing Equations -->
+      <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+        <div class="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-3">Governing Equations</h3>
+        <ul class="text-gray-400 text-sm space-y-2">
+          <li>• <span class="text-cyan-400 font-mono">∇²φ = 0</span> (Laplace)</li>
+          <li>• <span class="text-cyan-400 font-mono">∇²ψ = 0</span> (Stream function)</li>
+          <li>• <span class="text-cyan-400 font-mono">V = ∇φ</span> (Velocity potential)</li>
+        </ul>
+      </div>
+      
+      <!-- Key Results -->
+      <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+        <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-3">Key Results</h3>
+        <ul class="text-gray-400 text-sm space-y-2">
+          <li>• Superposition principle</li>
+          <li>• Bernoulli equation applies</li>
+          <li>• Kutta-Joukowski theorem</li>
+          <li>• <span class="text-green-400 font-mono">L = ρV∞Γ</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: Elementary Flows (Animation Theory) -->
+  <section id="animations" class="bg-gray-900/30 py-16">
+    <div class="container mx-auto px-6 max-w-5xl">
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-2 bg-pink-500/10 text-pink-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Interactive Visualizations
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Elementary Flow Animations</h2>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+          Building blocks of potential flow that can be superimposed to create complex flow patterns
+        </p>
+      </div>
+      
+      <!-- Elementary Flows Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- Uniform Flow -->
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-blue-400 text-xl">→</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Uniform Flow</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Constant velocity parallel flow field. Represents freestream conditions.
+          </p>
+          <div class="bg-gray-900/50 rounded-lg p-3 font-mono text-sm">
+            <span class="text-cyan-400">φ = U∞x</span><br>
+            <span class="text-purple-400">ψ = U∞y</span>
+          </div>
+        </div>
+        
+        <!-- Source Flow -->
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-green-400 text-xl">⊕</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Source Flow</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Radial outward flow from a point. Positive mass flow rate.
+          </p>
+          <div class="bg-gray-900/50 rounded-lg p-3 font-mono text-sm">
+            <span class="text-cyan-400">φ = (m/2π)ln(r)</span><br>
+            <span class="text-purple-400">ψ = (m/2π)θ</span>
+          </div>
+        </div>
+        
+        <!-- Sink Flow -->
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-red-400 text-xl">⊖</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Sink Flow</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Radial inward flow to a point. Negative mass flow rate.
+          </p>
+          <div class="bg-gray-900/50 rounded-lg p-3 font-mono text-sm">
+            <span class="text-cyan-400">φ = -(m/2π)ln(r)</span><br>
+            <span class="text-purple-400">ψ = -(m/2π)θ</span>
+          </div>
+        </div>
+        
+        <!-- Vortex Flow -->
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-purple-400 text-xl">↺</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Vortex Flow</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Circular flow around a point. Creates circulation without radial velocity.
+          </p>
+          <div class="bg-gray-900/50 rounded-lg p-3 font-mono text-sm">
+            <span class="text-cyan-400">φ = (Γ/2π)θ</span><br>
+            <span class="text-purple-400">ψ = -(Γ/2π)ln(r)</span>
+          </div>
+        </div>
+        
+        <!-- Doublet Flow -->
+        <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-yellow-400 text-xl">⊗</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Doublet Flow</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Source + sink at infinitesimal distance. Basis for cylinder flow.
+          </p>
+          <div class="bg-gray-900/50 rounded-lg p-3 font-mono text-sm">
+            <span class="text-cyan-400">φ = (κ/2π)(x/r²)</span><br>
+            <span class="text-purple-400">ψ = -(κ/2π)(y/r²)</span>
+          </div>
+        </div>
+        
+        <!-- Combined Flows -->
+        <div class="card-hover bg-gradient-to-br from-cyan-900/30 to-purple-900/30 rounded-2xl p-6 border border-cyan-800/50">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-cyan-400 text-xl">∑</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">Superposition</h3>
+          </div>
+          <p class="text-gray-400 text-sm mb-3">
+            Combine elementary flows to create:
+          </p>
+          <ul class="text-gray-400 text-sm space-y-1">
+            <li>• <span class="text-cyan-400">Rankine Body:</span> Uniform + Source</li>
+            <li>• <span class="text-cyan-400">Cylinder:</span> Uniform + Doublet</li>
+            <li>• <span class="text-cyan-400">Magnus:</span> + Vortex (Lift!)</li>
+          </ul>
+        </div>
+      </div>
+      
+      <!-- Magnus Effect Highlight -->
+      <div class="mt-10 card-hover bg-gradient-to-r from-green-900/20 to-cyan-900/20 rounded-2xl p-8 border border-green-800/30">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <h3 class="text-2xl font-bold text-white mb-4">The Magnus Effect</h3>
+            <p class="text-gray-400 mb-4">
+              When a spinning cylinder moves through a fluid, the circulation created by 
+              rotation combines with the freestream to produce <span class="text-green-400 font-semibold">lift</span>.
+            </p>
+            <ul class="text-gray-400 space-y-2">
+              <li class="flex items-center gap-2">
+                <span class="text-green-400">✓</span>
+                Faster flow above → Lower pressure
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-green-400">✓</span>
+                Slower flow below → Higher pressure
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-green-400">✓</span>
+                Pressure difference creates lift force
+              </li>
+            </ul>
+          </div>
+          <div class="bg-gray-900/50 rounded-xl p-6">
+            <h4 class="text-cyan-400 font-semibold mb-3">Kutta-Joukowski Theorem</h4>
+            <div class="text-center">
+              <span class="text-3xl font-mono text-white">L' = ρ V<sub>∞</sub> Γ</span>
+            </div>
+            <p class="text-gray-500 text-sm mt-3 text-center">
+              Lift per unit span = density × velocity × circulation
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Try Animation CTA -->
+      <div class="mt-10 text-center">
+        <a href="animation.html" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white font-semibold rounded-xl transition-all transform hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Explore Interactive Animations
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: Vortex Panel Method -->
+  <section id="vortex-panel" class="container mx-auto px-6 py-16 max-w-5xl">
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-2 bg-yellow-500/10 text-yellow-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Numerical Method
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Vortex Panel Method</h2>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+        A numerical technique for computing potential flow around arbitrary airfoil shapes
+      </p>
+    </div>
+    
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- Method Overview -->
+      <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+        <h3 class="text-xl font-semibold text-white mb-4">Method Overview</h3>
+        <p class="text-gray-400 mb-4">
+          The Vortex Panel Method discretizes the airfoil surface into panels, 
+          each with a vortex sheet of varying strength. By enforcing boundary conditions, 
+          we solve for the vortex distribution.
+        </p>
+        <ol class="text-gray-400 space-y-2">
+          <li class="flex items-start gap-3">
+            <span class="bg-cyan-500/20 text-cyan-400 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+            <span>Discretize airfoil into N panels</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bg-cyan-500/20 text-cyan-400 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+            <span>Apply flow tangency at control points</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bg-cyan-500/20 text-cyan-400 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+            <span>Enforce Kutta condition at trailing edge</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bg-cyan-500/20 text-cyan-400 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+            <span>Solve linear system for vortex strengths</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bg-cyan-500/20 text-cyan-400 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">5</span>
+            <span>Compute velocities, pressures, and forces</span>
+          </li>
+        </ol>
+      </div>
+      
+      <!-- Key Equations -->
+      <div class="card-hover bg-gray-800/50 rounded-2xl p-6 border border-gray-700">
+        <h3 class="text-xl font-semibold text-white mb-4">Key Equations</h3>
+        <div class="space-y-4">
+          <div class="bg-gray-900/50 rounded-lg p-4">
+            <p class="text-gray-400 text-sm mb-2">Flow Tangency (No penetration):</p>
+            <p class="text-cyan-400 font-mono">V⃗ · n̂ = 0 on surface</p>
+          </div>
+          <div class="bg-gray-900/50 rounded-lg p-4">
+            <p class="text-gray-400 text-sm mb-2">Kutta Condition:</p>
+            <p class="text-cyan-400 font-mono">γ(TE) = 0 (smooth flow)</p>
+          </div>
+          <div class="bg-gray-900/50 rounded-lg p-4">
+            <p class="text-gray-400 text-sm mb-2">Total Circulation:</p>
+            <p class="text-cyan-400 font-mono">Γ = ∮ γ ds</p>
+          </div>
+          <div class="bg-gray-900/50 rounded-lg p-4">
+            <p class="text-gray-400 text-sm mb-2">Lift Coefficient:</p>
+            <p class="text-cyan-400 font-mono">CL = 2Γ / (V∞ · c)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Try Vortex Panel CTA -->
+    <div class="mt-10 text-center">
+      <a href="vortex.html" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-white font-semibold rounded-xl transition-all transform hover:-translate-y-1 hover:shadow-lg hover:shadow-yellow-500/30">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Run Vortex Panel Analysis
+      </a>
+    </div>
+  </section>
+
+  <!-- Section: Applications -->
+  <section class="bg-gray-900/30 py-16">
+    <div class="container mx-auto px-6 max-w-5xl">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Applications</h2>
+        <p class="text-gray-400 text-lg">
+          Where these aerodynamic principles are applied
+        </p>
+      </div>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="card-hover bg-gray-800/50 rounded-xl p-6 border border-gray-700 text-center">
+          <div class="text-4xl mb-4">✈️</div>
+          <h3 class="font-semibold text-white mb-2">Aircraft Design</h3>
+          <p class="text-gray-400 text-sm">Wing and airfoil optimization for lift and efficiency</p>
+        </div>
+        
+        <div class="card-hover bg-gray-800/50 rounded-xl p-6 border border-gray-700 text-center">
+          <div class="text-4xl mb-4">🚁</div>
+          <h3 class="font-semibold text-white mb-2">UAVs & Drones</h3>
+          <p class="text-gray-400 text-sm">Small-scale aerodynamic analysis and performance prediction</p>
+        </div>
+        
+        <div class="card-hover bg-gray-800/50 rounded-xl p-6 border border-gray-700 text-center">
+          <div class="text-4xl mb-4">💨</div>
+          <h3 class="font-semibold text-white mb-2">Wind Turbines</h3>
+          <p class="text-gray-400 text-sm">Blade design for maximum energy extraction</p>
+        </div>
+        
+        <div class="card-hover bg-gray-800/50 rounded-xl p-6 border border-gray-700 text-center">
+          <div class="text-4xl mb-4">🎓</div>
+          <h3 class="font-semibold text-white mb-2">Education</h3>
+          <p class="text-gray-400 text-sm">Teaching fundamental aerodynamic concepts visually</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 py-10">
+    <div class="container mx-auto px-6 max-w-5xl">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="Curiogims" class="h-10 w-10 object-contain opacity-70">
+          <div>
+            <p class="text-gray-400 font-medium">Curiogims Aerospace</p>
+            <p class="text-gray-600 text-sm">Educational Aerodynamics Platform</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-6 text-sm">
+          <a href="index.html" class="text-gray-500 hover:text-cyan-400 transition">Home</a>
+          <a href="vortex.html" class="text-gray-500 hover:text-cyan-400 transition">Vortex Panel</a>
+          <a href="animation.html" class="text-gray-500 hover:text-cyan-400 transition">Animation</a>
+          <a href="about.html" class="text-gray-500 hover:text-cyan-400 transition">Learn</a>
+        </div>
+      </div>
+      
+      <div class="mt-8 pt-6 border-t border-gray-800 text-center">
+        <p class="text-gray-600 text-sm">© 2025 Curiogims. Built for learning aerodynamics.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

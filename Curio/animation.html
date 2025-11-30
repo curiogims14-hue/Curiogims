@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Elementary Flow Animations - Visualize potential flow building blocks including uniform flow, source, sink, vortex, doublet, Rankine body, cylinder flow, and Magnus effect">
+    <title>Elementary Flow Animations | Curiogims</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .mode-btn {
+            transition: all 0.2s ease;
+        }
+        .mode-btn.active {
+            background-color: rgb(8, 145, 178);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.4);
+        }
+        .mode-btn:not(.active):hover {
+            background-color: rgb(75, 85, 99);
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-gray-900/70 backdrop-blur-md border-b border-gray-800/50 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center gap-3 group">
+                <img src="logo.png" alt="Curiogims Logo" class="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110">
+                <span class="text-xl font-bold text-cyan-400 hidden sm:block">CURIOGIMS</span>
+            </a>
+
+            <!-- Navbar Links -->
+            <div class="flex gap-6 text-sm font-medium">
+                <a href="index.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Home</a>
+                <a href="vortex.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Vortex Panel</a>
+                <a href="animation.html" class="text-cyan-400 hover:text-cyan-300 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-cyan-400 after:rounded">Animation</a>
+                <a href="about.html" class="hover:text-cyan-400 transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-cyan-400 after:rounded after:transition-all after:duration-300 hover:after:w-full">Learn</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-cyan-400 mb-2">Elementary Flow Animations</h1>
+            <p class="text-gray-400">Visualize Potential Flow Building Blocks</p>
+        </header>
+
+        <!-- Main Card -->
+        <div class="bg-gray-900/40 rounded-2xl p-6 mb-8 shadow-xl border border-gray-800">
+            <!-- Mode Buttons -->
+            <div class="flex gap-2 mb-4 flex-wrap justify-center">
+                <button class="mode-btn active bg-cyan-600 px-4 py-2 rounded-lg text-sm font-medium" data-mode="uniform">Uniform</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="source">Source</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="sink">Sink</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="vortex">Vortex</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="doublet">Doublet (Source+Sink)</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="rankine">Rankine Body</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="cylinder">Cylinder Flow</button>
+                <button class="mode-btn bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium" data-mode="magnus">Magnus Effect</button>
+            </div>
+
+            <!-- Flow Description -->
+            <div id="flowDescription" class="text-center text-sm text-gray-400 mb-4 p-3 bg-gray-800/50 rounded-lg">
+                <strong class="text-cyan-400">Uniform Flow:</strong> Constant velocity parallel flow field
+            </div>
+
+            <!-- Sliders Row -->
+            <div class="flex gap-6 mb-4 text-sm text-gray-300 items-center justify-center flex-wrap">
+                <label class="flex items-center gap-2">
+                    <span>Strength:</span>
+                    <input type="range" id="strengthSlider" min="0.1" max="5" value="1" step="0.1" class="w-24 accent-cyan-500">
+                    <span id="strengthValue" class="text-cyan-400 w-8">1.0</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <span>Speed:</span>
+                    <input type="range" id="speedSlider" min="0.1" max="2" value="1" step="0.1" class="w-24 accent-cyan-500">
+                    <span id="speedValue" class="text-cyan-400 w-8">1.0</span>
+                </label>
+                <label class="flex items-center gap-2" id="circulationControl">
+                    <span>Circulation:</span>
+                    <input type="range" id="circulationSlider" min="-5" max="5" value="2" step="0.1" class="w-24 accent-cyan-500">
+                    <span id="circulationValue" class="text-cyan-400 w-8">2.0</span>
+                </label>
+                <button id="toggleAnim" class="bg-cyan-600 px-6 py-2 rounded-lg text-sm font-medium hover:bg-cyan-500 transition">
+                    ▶ Play
+                </button>
+            </div>
+
+            <!-- Canvas -->
+            <div class="flex justify-center">
+                <canvas id="elemFlowCanvas" width="700" height="500" class="bg-gray-900 rounded-xl cursor-crosshair border border-gray-700"></canvas>
+            </div>
+
+            <!-- Caption -->
+            <p class="text-xs text-gray-500 mt-3 text-center">
+                Hover to seed particles • Colors: <span class="text-blue-400">Blue (low speed)</span> → <span class="text-green-400">Green</span> → <span class="text-yellow-400">Yellow</span> → <span class="text-red-400">Red (high speed)</span>
+            </p>
+
+            <!-- Lift Indicator for Magnus -->
+            <div id="liftIndicator" class="hidden mt-4 p-4 bg-gray-800/50 rounded-lg text-center">
+                <div class="text-lg font-bold text-cyan-400">Magnus Effect Lift</div>
+                <div class="flex items-center justify-center gap-4 mt-2">
+                    <div class="text-sm">
+                        <span class="text-gray-400">Lift Direction:</span>
+                        <span id="liftDirection" class="text-green-400 font-bold ml-2">↑ UPWARD</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-400">Lift Magnitude:</span>
+                        <span id="liftMagnitude" class="text-yellow-400 font-bold ml-2">0.0</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">Positive circulation → Faster flow above → Lower pressure above → Lift UP</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-800 py-8 text-center relative z-10">
+            <div class="container mx-auto px-6">
+                <div class="flex justify-center items-center gap-2 mb-4">
+                    <img src="logo.png" alt="Curiogims" class="h-8 w-8 object-contain opacity-60">
+                    <span class="text-gray-400 font-medium">Curiogims Aerospace</span>
+                </div>
+                <p class="text-gray-500 text-sm mb-4">
+                    An educational tool for aerodynamics visualization and analysis
+                </p>
+                <div class="flex justify-center gap-6 text-sm">
+                    <a href="index.html" class="text-gray-500 hover:text-cyan-400 transition">Home</a>
+                    <a href="vortex.html" class="text-gray-500 hover:text-cyan-400 transition">Vortex Panel</a>
+                    <a href="animation.html" class="text-gray-500 hover:text-cyan-400 transition">Animation</a>
+                    <a href="about.html" class="text-gray-500 hover:text-cyan-400 transition">Learn</a>
+                </div>
+                <p class="text-gray-600 text-xs mt-6">© 2025 Curiogims. Built for learning.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ===== Elementary Flow Animations =====
+        const canvas = document.getElementById('elemFlowCanvas');
+        const ctx = canvas.getContext('2d');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const strengthSlider = document.getElementById('strengthSlider');
+        const speedSlider = document.getElementById('speedSlider');
+        const circulationSlider = document.getElementById('circulationSlider');
+        const strengthValue = document.getElementById('strengthValue');
+        const speedValue = document.getElementById('speedValue');
+        const circulationValue = document.getElementById('circulationValue');
+        const toggleBtn = document.getElementById('toggleAnim');
+        const flowDescription = document.getElementById('flowDescription');
+        const liftIndicator = document.getElementById('liftIndicator');
+        const circulationControl = document.getElementById('circulationControl');
+
+        // Flow descriptions
+        const descriptions = {
+            'uniform': '<strong class="text-cyan-400">Uniform Flow:</strong> Constant velocity parallel flow field. ψ = U·y',
+            'source': '<strong class="text-cyan-400">Source Flow:</strong> Radial outward flow from a point. ψ = (m/2π)·θ',
+            'sink': '<strong class="text-cyan-400">Sink Flow:</strong> Radial inward flow to a point. ψ = -(m/2π)·θ',
+            'vortex': '<strong class="text-cyan-400">Vortex Flow:</strong> Circular flow around a point. ψ = -(Γ/2π)·ln(r)',
+            'doublet': '<strong class="text-cyan-400">Doublet Flow:</strong> Source + Sink at infinitesimal distance. Limiting case creates dipole pattern.',
+            'rankine': '<strong class="text-cyan-400">Rankine Half-Body:</strong> Uniform + Source flow. Creates a semi-infinite body shape.',
+            'cylinder': '<strong class="text-cyan-400">Cylinder Flow:</strong> Uniform + Doublet. Non-lifting flow around a circular cylinder.',
+            'magnus': '<strong class="text-cyan-400">Magnus Effect:</strong> Uniform + Doublet + Vortex. Spinning cylinder creates lift due to pressure difference!'
+        };
+
+        // State
+        let currentMode = 'uniform';
+        let particles = [];
+        let isPlaying = false;
+        let animationId = null;
+        let time = 0;
+
+        const MAX_PARTICLES = 150;
+        const TRAIL_LENGTH = 20;
+        const SCALE = 120;
+        const CENTER_X = canvas.width / 2;
+        const CENTER_Y = canvas.height / 2;
+
+        // ===== Velocity Field Calculation =====
+        function getVelocityAt(x, y, mode, strength, speed, circulation) {
+            let u = 0, v = 0;
+            const eps = 0.03;
+            const r2 = x * x + y * y;
+            const r = Math.sqrt(r2);
+
+            switch (mode) {
+                case 'uniform':
+                    u = speed;
+                    v = 0;
+                    break;
+
+                case 'source': {
+                    if (r > eps) {
+                        const m = strength;
+                        u = (m / (2 * Math.PI)) * (x / r2);
+                        v = (m / (2 * Math.PI)) * (y / r2);
+                    }
+                    break;
+                }
+
+                case 'sink': {
+                    if (r > eps) {
+                        const m = strength;
+                        u = -(m / (2 * Math.PI)) * (x / r2);
+                        v = -(m / (2 * Math.PI)) * (y / r2);
+                    }
+                    break;
+                }
+
+                case 'vortex': {
+                    if (r > eps) {
+                        const gamma = circulation;
+                        u = -gamma * y / (2 * Math.PI * r2);
+                        v = gamma * x / (2 * Math.PI * r2);
+                    }
+                    break;
+                }
+
+                case 'doublet': {
+                    if (r > eps) {
+                        const kappa = strength * 0.1;
+                        const r4 = r2 * r2;
+                        u = kappa * (x * x - y * y) / (2 * Math.PI * r4);
+                        v = kappa * (2 * x * y) / (2 * Math.PI * r4);
+                    }
+                    break;
+                }
+
+                case 'rankine': {
+                    const m = strength;
+                    u = speed;
+                    v = 0;
+                    
+                    if (r > eps) {
+                        u += (m / (2 * Math.PI)) * (x / r2);
+                        v += (m / (2 * Math.PI)) * (y / r2);
+                    }
+                    break;
+                }
+
+                case 'cylinder': {
+                    const R = 0.3;
+                    const R2 = R * R;
+                    
+                    if (r > R) {
+                        u = speed * (1 - R2 * (x * x - y * y) / (r2 * r2));
+                        v = -speed * R2 * (2 * x * y) / (r2 * r2);
+                    } else {
+                        u = 0;
+                        v = 0;
+                    }
+                    break;
+                }
+
+                case 'magnus': {
+                    const R = 0.3;
+                    const R2 = R * R;
+                    const gamma = circulation;
+                    
+                    if (r > R) {
+                        u = speed * (1 - R2 * (x * x - y * y) / (r2 * r2));
+                        v = -speed * R2 * (2 * x * y) / (r2 * r2);
+                        
+                        u += -gamma * y / (2 * Math.PI * r2);
+                        v += gamma * x / (2 * Math.PI * r2);
+                    } else {
+                        u = 0;
+                        v = 0;
+                    }
+                    break;
+                }
+            }
+
+            return { u, v, speed: Math.sqrt(u * u + v * v) };
+        }
+
+        // ===== Particle Management =====
+        function createParticle(x, y) {
+            return {
+                x: x,
+                y: y,
+                life: 1.0,
+                trail: [{ x, y }],
+                age: 0
+            };
+        }
+
+        function initParticles() {
+            particles = [];
+            const needsRadialSeeding = ['source', 'sink', 'vortex', 'doublet'];
+            
+            if (needsRadialSeeding.includes(currentMode)) {
+                for (let i = 0; i < 60; i++) {
+                    const angle = (i / 60) * 2 * Math.PI;
+                    const radius = 0.5 + Math.random() * 0.5;
+                    const x = radius * Math.cos(angle);
+                    const y = radius * Math.sin(angle);
+                    particles.push(createParticle(x, y));
+                }
+            } else {
+                for (let i = 0; i < 80; i++) {
+                    const x = -2.5 + Math.random() * 0.5;
+                    const y = (Math.random() - 0.5) * 3.5;
+                    particles.push(createParticle(x, y));
+                }
+            }
+        }
+
+        function seedParticles() {
+            if (particles.length >= MAX_PARTICLES) return;
+            
+            const needsRadialSeeding = ['source', 'sink', 'vortex', 'doublet'];
+            
+            if (needsRadialSeeding.includes(currentMode)) {
+                for (let i = 0; i < 2; i++) {
+                    const angle = Math.random() * 2 * Math.PI;
+                    let radius;
+                    if (currentMode === 'sink') {
+                        radius = 1.5 + Math.random() * 0.5;
+                    } else {
+                        radius = 0.1 + Math.random() * 0.2;
+                    }
+                    const x = radius * Math.cos(angle);
+                    const y = radius * Math.sin(angle);
+                    particles.push(createParticle(x, y));
+                }
+            } else {
+                for (let i = 0; i < 3; i++) {
+                    const x = -2.5;
+                    const y = (Math.random() - 0.5) * 3.5;
+                    particles.push(createParticle(x, y));
+                }
+            }
+        }
+
+        // ===== Drawing Functions =====
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(75, 85, 99, 0.2)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+            
+            ctx.strokeStyle = 'rgba(75, 85, 99, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(0, CENTER_Y);
+            ctx.lineTo(canvas.width, CENTER_Y);
+            ctx.moveTo(CENTER_X, 0);
+            ctx.lineTo(CENTER_X, canvas.height);
+            ctx.stroke();
+        }
+
+        function drawGeometry() {
+            const strength = parseFloat(strengthSlider.value);
+            const circulation = parseFloat(circulationSlider.value);
+            
+            ctx.lineWidth = 2;
+
+            switch (currentMode) {
+                case 'uniform':
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.fillStyle = '#22d3ee';
+                    for (let y = -150; y <= 150; y += 75) {
+                        const py = CENTER_Y - y;
+                        ctx.beginPath();
+                        ctx.moveTo(CENTER_X - 100, py);
+                        ctx.lineTo(CENTER_X + 80, py);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(CENTER_X + 80, py);
+                        ctx.lineTo(CENTER_X + 65, py - 8);
+                        ctx.lineTo(CENTER_X + 65, py + 8);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    break;
+
+                case 'source':
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 10, 0, 2 * Math.PI);
+                    ctx.fill();
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * 2 * Math.PI;
+                        const x1 = CENTER_X + 20 * Math.cos(angle);
+                        const y1 = CENTER_Y + 20 * Math.sin(angle);
+                        const x2 = CENTER_X + 50 * Math.cos(angle);
+                        const y2 = CENTER_Y + 50 * Math.sin(angle);
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText('+', CENTER_X - 5, CENTER_Y + 5);
+                    break;
+
+                case 'sink':
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 10, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * 2 * Math.PI;
+                        const x1 = CENTER_X + 50 * Math.cos(angle);
+                        const y1 = CENTER_Y + 50 * Math.sin(angle);
+                        const x2 = CENTER_X + 20 * Math.cos(angle);
+                        const y2 = CENTER_Y + 20 * Math.sin(angle);
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText('-', CENTER_X - 4, CENTER_Y + 5);
+                    break;
+
+                case 'vortex':
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    const dir = circulation > 0 ? 1 : -1;
+                    for (let r = 30; r <= 60; r += 30) {
+                        ctx.beginPath();
+                        ctx.arc(CENTER_X, CENTER_Y, r, 0.2, 2 * Math.PI - 0.2);
+                        ctx.stroke();
+                        const angle = dir > 0 ? -0.2 : 0.2;
+                        const ax = CENTER_X + r * Math.cos(angle);
+                        const ay = CENTER_Y + r * Math.sin(angle);
+                        ctx.beginPath();
+                        ctx.arc(ax, ay, 5, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '12px Arial';
+                    ctx.fillText('Γ', CENTER_X - 4, CENTER_Y + 4);
+                    break;
+
+                case 'doublet':
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X - 8, CENTER_Y, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X + 8, CENTER_Y, 6, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText('+', CENTER_X - 11, CENTER_Y + 4);
+                    ctx.fillText('-', CENTER_X + 5, CENTER_Y + 4);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.moveTo(CENTER_X - 30, CENTER_Y);
+                    ctx.lineTo(CENTER_X + 30, CENTER_Y);
+                    ctx.stroke();
+                    break;
+
+                case 'rankine':
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 8, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    const m = strength;
+                    const U = parseFloat(speedSlider.value);
+                    for (let theta = 0.1; theta < Math.PI; theta += 0.05) {
+                        const rBody = (m / (2 * Math.PI * U)) * (Math.PI - theta) / Math.sin(theta);
+                        const bx = CENTER_X + rBody * SCALE * Math.cos(theta);
+                        const by = CENTER_Y - rBody * SCALE * Math.sin(theta);
+                        if (theta === 0.1) ctx.moveTo(bx, by);
+                        else ctx.lineTo(bx, by);
+                    }
+                    for (let theta = Math.PI - 0.1; theta > 0.1; theta -= 0.05) {
+                        const rBody = (m / (2 * Math.PI * U)) * (Math.PI - theta) / Math.sin(theta);
+                        const bx = CENTER_X + rBody * SCALE * Math.cos(theta);
+                        const by = CENTER_Y + rBody * SCALE * Math.sin(theta);
+                        ctx.lineTo(bx, by);
+                    }
+                    ctx.stroke();
+                    const stag_x = CENTER_X - (m / (2 * Math.PI * U)) * SCALE;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(stag_x, CENTER_Y, 5, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '10px Arial';
+                    ctx.fillText('Stagnation', stag_x - 25, CENTER_Y + 18);
+                    break;
+
+                case 'cylinder':
+                case 'magnus':
+                    const R = 0.3 * SCALE;
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, R, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.1)';
+                    ctx.fill();
+                    
+                    if (currentMode === 'magnus') {
+                        const rotDir = circulation > 0 ? 1 : -1;
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(CENTER_X, CENTER_Y, R * 0.6, 0.3, 2 * Math.PI - 0.3);
+                        ctx.stroke();
+                        
+                        const arrowAngle = rotDir > 0 ? -0.3 : 0.3 + Math.PI;
+                        const ax = CENTER_X + R * 0.6 * Math.cos(arrowAngle);
+                        const ay = CENTER_Y + R * 0.6 * Math.sin(arrowAngle);
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.beginPath();
+                        ctx.arc(ax, ay, 6, 0, 2 * Math.PI);
+                        ctx.fill();
+                        
+                        const liftDir = circulation > 0 ? -1 : 1;
+                        const liftMag = Math.abs(circulation) * 15;
+                        ctx.strokeStyle = '#10b981';
+                        ctx.fillStyle = '#10b981';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(CENTER_X, CENTER_Y);
+                        ctx.lineTo(CENTER_X, CENTER_Y + liftDir * liftMag);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(CENTER_X, CENTER_Y + liftDir * liftMag);
+                        ctx.lineTo(CENTER_X - 8, CENTER_Y + liftDir * (liftMag - 15 * liftDir));
+                        ctx.lineTo(CENTER_X + 8, CENTER_Y + liftDir * (liftMag - 15 * liftDir));
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#10b981';
+                        ctx.font = 'bold 14px Arial';
+                        ctx.fillText('LIFT', CENTER_X + 15, CENTER_Y + liftDir * liftMag / 2);
+                        
+                        ctx.fillStyle = '#ef4444';
+                        ctx.font = '11px Arial';
+                        if (circulation > 0) {
+                            ctx.fillText('Fast (Low P)', CENTER_X - 30, CENTER_Y - R - 15);
+                            ctx.fillStyle = '#3b82f6';
+                            ctx.fillText('Slow (High P)', CENTER_X - 30, CENTER_Y + R + 25);
+                        } else {
+                            ctx.fillText('Fast (Low P)', CENTER_X - 30, CENTER_Y + R + 25);
+                            ctx.fillStyle = '#3b82f6';
+                            ctx.fillText('Slow (High P)', CENTER_X - 30, CENTER_Y - R - 15);
+                        }
+                    }
+                    
+                    if (currentMode === 'cylinder') {
+                        ctx.fillStyle = '#ef4444';
+                        ctx.beginPath();
+                        ctx.arc(CENTER_X - R, CENTER_Y, 5, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(CENTER_X + R, CENTER_Y, 5, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                    break;
+            }
+        }
+
+        function speedToColor(spd) {
+            const maxSpeed = 4;
+            const normalizedSpeed = Math.min(spd / maxSpeed, 1);
+            const hue = 240 - normalizedSpeed * 240;
+            return hue;
+        }
+
+        function drawParticles() {
+            const strength = parseFloat(strengthSlider.value);
+            const speed = parseFloat(speedSlider.value);
+            const circulation = parseFloat(circulationSlider.value);
+            
+            particles.forEach(p => {
+                if (p.trail.length < 2) return;
+
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                for (let i = 1; i < p.trail.length; i++) {
+                    const t0 = p.trail[i - 1];
+                    const t1 = p.trail[i];
+                    
+                    const px0 = CENTER_X + t0.x * SCALE;
+                    const py0 = CENTER_Y - t0.y * SCALE;
+                    const px1 = CENTER_X + t1.x * SCALE;
+                    const py1 = CENTER_Y - t1.y * SCALE;
+
+                    const alpha = (i / p.trail.length) * p.life * 0.8;
+                    const vel = getVelocityAt(t1.x, t1.y, currentMode, strength, speed, circulation);
+                    const hue = speedToColor(vel.speed);
+
+                    ctx.strokeStyle = `hsla(${hue}, 100%, 55%, ${alpha})`;
+                    ctx.lineWidth = 1.5 + vel.speed * 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(px0, py0);
+                    ctx.lineTo(px1, py1);
+                    ctx.stroke();
+                }
+
+                const head = p.trail[p.trail.length - 1];
+                const px = CENTER_X + head.x * SCALE;
+                const py = CENTER_Y - head.y * SCALE;
+                
+                const vel = getVelocityAt(head.x, head.y, currentMode, strength, speed, circulation);
+                const hue = speedToColor(vel.speed);
+                const size = 2 + vel.speed * 1.2;
+
+                ctx.fillStyle = `hsla(${hue}, 100%, 60%, ${p.life})`;
+                ctx.beginPath();
+                ctx.arc(px, py, size, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                if (vel.speed > 2) {
+                    ctx.fillStyle = `hsla(${hue}, 100%, 70%, ${p.life * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, size * 2, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function updateLiftIndicator() {
+            if (currentMode === 'magnus') {
+                liftIndicator.classList.remove('hidden');
+                const circulation = parseFloat(circulationSlider.value);
+                const speed = parseFloat(speedSlider.value);
+                const liftDirection = document.getElementById('liftDirection');
+                const liftMagnitude = document.getElementById('liftMagnitude');
+                
+                const lift = speed * circulation;
+                
+                if (circulation > 0) {
+                    liftDirection.textContent = '↑ UPWARD';
+                    liftDirection.className = 'text-green-400 font-bold ml-2';
+                } else if (circulation < 0) {
+                    liftDirection.textContent = '↓ DOWNWARD';
+                    liftDirection.className = 'text-red-400 font-bold ml-2';
+                } else {
+                    liftDirection.textContent = '— NONE';
+                    liftDirection.className = 'text-gray-400 font-bold ml-2';
+                }
+                
+                liftMagnitude.textContent = Math.abs(lift).toFixed(2) + ' (ρUΓ)';
+            } else {
+                liftIndicator.classList.add('hidden');
+            }
+        }
+
+        // ===== Animation Loop =====
+        function animate() {
+            if (!isPlaying) return;
+
+            const strength = parseFloat(strengthSlider.value);
+            const speed = parseFloat(speedSlider.value);
+            const circulation = parseFloat(circulationSlider.value);
+            const dt = 0.015 * speed;
+            time += dt;
+
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+            drawGeometry();
+
+            const R = 0.3;
+            particles = particles.filter(p => {
+                const px = CENTER_X + p.x * SCALE;
+                const py = CENTER_Y - p.y * SCALE;
+                const r = Math.sqrt(p.x * p.x + p.y * p.y);
+                
+                if (px < -50 || px > canvas.width + 50 || py < -50 || py > canvas.height + 50) {
+                    return false;
+                }
+                
+                if ((currentMode === 'cylinder' || currentMode === 'magnus') && r < R) {
+                    return false;
+                }
+                
+                if (currentMode === 'sink' && r < 0.05) {
+                    return false;
+                }
+                
+                return p.life > 0;
+            });
+
+            particles.forEach(p => {
+                const vel = getVelocityAt(p.x, p.y, currentMode, strength, speed, circulation);
+                
+                p.x += vel.u * dt;
+                p.y += vel.v * dt;
+                p.life -= 0.002;
+                p.age += dt;
+
+                p.trail.push({ x: p.x, y: p.y });
+                if (p.trail.length > TRAIL_LENGTH) {
+                    p.trail.shift();
+                }
+            });
+
+            seedParticles();
+            drawParticles();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.font = '11px monospace';
+            ctx.fillText(`Mode: ${currentMode}`, 10, 20);
+            ctx.fillText(`Particles: ${particles.length}`, 10, 35);
+            
+            updateLiftIndicator();
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // ===== Event Handlers =====
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-cyan-600');
+                    b.classList.add('bg-gray-700');
+                });
+                btn.classList.add('active', 'bg-cyan-600');
+                btn.classList.remove('bg-gray-700');
+                
+                currentMode = btn.dataset.mode;
+                flowDescription.innerHTML = descriptions[currentMode];
+                time = 0;
+                initParticles();
+                
+                if (currentMode === 'vortex' || currentMode === 'magnus') {
+                    circulationControl.classList.remove('hidden');
+                } else {
+                    circulationControl.classList.add('hidden');
+                }
+                
+                updateLiftIndicator();
+                
+                if (!isPlaying) {
+                    ctx.fillStyle = '#111827';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    drawGrid();
+                    drawGeometry();
+                }
+            });
+        });
+
+        strengthSlider.addEventListener('input', () => {
+            strengthValue.textContent = parseFloat(strengthSlider.value).toFixed(1);
+        });
+
+        speedSlider.addEventListener('input', () => {
+            speedValue.textContent = parseFloat(speedSlider.value).toFixed(1);
+            updateLiftIndicator();
+        });
+
+        circulationSlider.addEventListener('input', () => {
+            circulationValue.textContent = parseFloat(circulationSlider.value).toFixed(1);
+            updateLiftIndicator();
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            toggleBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+            toggleBtn.classList.toggle('bg-amber-600', isPlaying);
+            toggleBtn.classList.toggle('hover:bg-amber-500', isPlaying);
+            toggleBtn.classList.toggle('bg-cyan-600', !isPlaying);
+            toggleBtn.classList.toggle('hover:bg-cyan-500', !isPlaying);
+            
+            if (isPlaying) {
+                time = 0;
+                initParticles();
+                animate();
+            } else {
+                cancelAnimationFrame(animationId);
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isPlaying) return;
+            if (Math.random() > 0.12) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left - CENTER_X) / SCALE;
+            const mouseY = -(e.clientY - rect.top - CENTER_Y) / SCALE;
+            
+            if (particles.length < MAX_PARTICLES) {
+                particles.push(createParticle(mouseX, mouseY));
+            }
+        });
+
+        // ===== Initialization =====
+        function init() {
+            initParticles();
+            circulationControl.classList.add('hidden');
+            
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawGeometry();
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Click "Play" to start the animation', CENTER_X, CENTER_Y + 100);
+            ctx.textAlign = 'left';
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
